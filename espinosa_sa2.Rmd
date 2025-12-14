@@ -1,0 +1,51 @@
+---
+title: "SA2"
+author: "Erica Ella Espinosa"
+date: "2025-12-14"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+# Load libraries
+library(car)
+library(ggplot2)
+
+# Create dataset
+AD_Status <- factor(rep(c("AD", "Wild"), each = 20))
+Treatment <- factor(rep(rep(1:4, each = 5), 2))
+
+Training <- c(
+  12,15,13,12,14, 15,17,16,17,14,
+  13,14,18,15,16, 14,13,12,14,15,
+  17,16,17,14,13, 14,18,16,17,14,
+  13,14,18,15,16, 14,13,12,14,15
+)
+
+Memory <- c(
+  10,12,13,10,13, 13,13,14,15,11,
+  12,11,15,10,14, 12,11,10,13,10,
+  9,8,10,8,8, 7,10,5,9,7,
+  8,7,9,8,9, 7,9,5,8,4
+)
+
+data <- data.frame(AD_Status, Treatment, Training, Memory)
+
+# Two-way ANOVA (Memory Day)
+anova_model <- aov(Memory ~ AD_Status * Treatment, data = data)
+summary(anova_model)
+
+# Assumption checks
+shapiro.test(residuals(anova_model))
+leveneTest(Memory ~ AD_Status * Treatment, data = data)
+
+# Optional: Interaction plot
+interaction.plot(
+  x.factor = Treatment,
+  trace.factor = AD_Status,
+  response = Memory,
+  fun = mean,
+  type = "b",
+  legend = TRUE
+)
